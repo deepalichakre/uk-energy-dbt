@@ -3,3 +3,5 @@
 data/
 *.duckdb
 *.duckdb.wal
+logs/
+.user.yml
