@@ -29,7 +29,7 @@ def fetch_day(day: date) -> list[dict]:
         if not data.get("next"):
             break
         url_next = data["next"]
-        params=''  # Reset params for subsequent requests since 'next' already contains them
+        params=None  # Reset params for subsequent requests since 'next' already contains them
 
     return rows
 
