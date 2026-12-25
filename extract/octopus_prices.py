@@ -3,6 +3,8 @@ import argparse
 import json
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+import time
+from utils import date_window
 
 import requests
 
@@ -12,11 +14,11 @@ OUT_DIR = Path(__file__).resolve().parent.parent / "data" / "raw" / "octopus"
 
 def fetch_day(day: date) -> list[dict]:
     """Return every price for one UTC day, following pagination."""
-    # TODO 1: build period_from (day at 00:00Z) and period_to (next day at 00:00Z)
+    #  build period_from (day at 00:00Z) and period_to (next day at 00:00Z)
     period_from = datetime.combine(day, datetime.min.time(), tzinfo=timezone.utc)
     period_to = period_from + timedelta(days=1)
 
-    # TODO 2: request the first page, then keep following data["next"] until it is None,
+    #  request the first page, then keep following data["next"] until it is None,
     #         adding each page's "results" to one list. Use timeout=30 and r.raise_for_status().
     rows = []
     params = {"period_from": period_from.isoformat(), "period_to": period_to.isoformat()}
@@ -24,19 +26,20 @@ def fetch_day(day: date) -> list[dict]:
     while True:
         r = requests.get(url_next, params=params, timeout=30)
         r.raise_for_status()
+        time.sleep(0.2)
         data = r.json()
         rows.extend(data["results"])
         if not data.get("next"):
             break
         url_next = data["next"]
-        params=None  # Reset params for subsequent requests since 'next' already contains them
+        params = None  # Reset params for subsequent requests since 'next' already contains them
 
     return rows
 
 
 def save_day(day: date, rows: list[dict]) -> Path:
     """Write one file per day, overwriting any earlier file (idempotent)."""
-    # TODO 3: build {"day": ..., "loaded_at_utc": ..., "row_count": ..., "results": rows},
+    #  build {"day": ..., "loaded_at_utc": ..., "row_count": ..., "results": rows},
     #         write it to OUT_DIR / f"{day}.json" (create the folder if missing), return the path.
     data = {
         "day": day.isoformat(),
@@ -50,16 +53,15 @@ def save_day(day: date, rows: list[dict]) -> Path:
         json.dump(data, f)
     return path
 
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--start", required=True, help="first UTC day, YYYY-MM-DD")
-    parser.add_argument("--end", required=True, help="last UTC day, YYYY-MM-DD (inclusive)")
+    parser.add_argument("--start", help="first UTC day, YYYY-MM-DD (default: 3 days ago)")
+    parser.add_argument("--end", help="last UTC day, YYYY-MM-DD (default: tomorrow)")
     args = parser.parse_args()
-    # TODO 4: loop from start to end. For each day, fetch, save, and print the day and
-    #         row count. Skip saving if a day returns 0 rows (not published yet).
-    start_date = datetime.strptime(args.start, "%Y-%m-%d").date()
-    end_date = datetime.strptime(args.end, "%Y-%m-%d").date()
+    start_date, end_date = date_window(args.start, args.end)
     current_date = start_date
+    
     while current_date <= end_date:
         rows = fetch_day(current_date)
         if rows:

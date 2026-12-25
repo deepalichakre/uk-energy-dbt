@@ -5,3 +5,4 @@ data/
 *.duckdb.wal
 logs/
 .user.yml
+__pycache__/
