@@ -4,7 +4,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 import time
-from utils import date_window
+from utils import date_window, get_with_retry
 
 import requests
 
@@ -24,8 +24,7 @@ def fetch_day(day: date) -> list[dict]:
     params = {"period_from": period_from.isoformat(), "period_to": period_to.isoformat()}
     url_next = URL
     while True:
-        r = requests.get(url_next, params=params, timeout=30)
-        r.raise_for_status()
+        r = get_with_retry(url_next, params)
         time.sleep(0.2)
         data = r.json()
         rows.extend(data["results"])

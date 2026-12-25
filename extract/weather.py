@@ -4,7 +4,7 @@ import json
 import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from utils import date_window
+from utils import date_window, get_with_retry
 import requests
 
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
@@ -38,8 +38,7 @@ def fetch_day(day: date) -> tuple[dict, str]:
     }
     # one requests.get(url, params=params, timeout=30), raise_for_status(),
     #         time.sleep(0.2), then return (r.json(), source_api).
-    r = requests.get(url, params=params, timeout=30)
-    r.raise_for_status()
+    r = get_with_retry(url, params)
     time.sleep(0.2)
     return r.json(), source_api
 
