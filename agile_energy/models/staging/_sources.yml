@@ -1,0 +1,10 @@
+sources:
+  - name: raw
+    description: Files landed by the loaders in extract/, one JSON file per UTC day.
+    meta:
+      external_location: "read_json('../data/raw/{name}/*.json', filename = true)"
+    tables:
+      - name: octopus
+        description: Octopus Agile half-hourly prices, London (region C). Prices in a results list.
+      - name: weather
+        description: Open-Meteo hourly London weather. Values in column lists under response.hourly.
