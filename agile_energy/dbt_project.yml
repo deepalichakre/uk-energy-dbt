@@ -33,3 +33,5 @@ models:
   agile_energy:
     staging:
       +materialized: view
+    intermediate:
+      +materialized: view
