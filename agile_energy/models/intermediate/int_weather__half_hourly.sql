@@ -15,7 +15,5 @@ select
     weather.cloud_cover_pct,
     weather.shortwave_radiation_w_m2,
     weather.source_api
-    -- TODO 1: the other three weather measurements, plus source_api
 from weather
 cross join offsets
--- TODO 2: join offsets so each weather row appears twice
