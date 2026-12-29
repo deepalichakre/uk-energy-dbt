@@ -11,6 +11,11 @@ models:
         description: Price including VAT, pence per kWh.
         data_tests:
           - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -20.00
+                max_value: 100.00
+        
   - name: stg_openmeteo__weather_hourly
     description: One row per hour of London weather from Open-Meteo, in UTC.
     columns:
@@ -23,6 +28,24 @@ models:
         description: Temperature in Celsius.
         data_tests:
           - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -30.00
+                max_value: 50.00
+      - name: cloud_cover_pct
+        description: Cloud cover percentage.  
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0.00
+                max_value: 100.00
+      - name: shortwave_radiation_w_m2
+        description: Shortwave radiation in W/m2.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0.00
+                max_value: 1500.00          
       - name: source_api
         description: API source for the weather data.
         data_tests:
