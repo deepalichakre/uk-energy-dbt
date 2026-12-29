@@ -1,0 +1,19 @@
+models:
+  - name: int_weather__half_hourly
+    description: One row per half-hour of London weather, each hour's reading used for both of its half-hours, in UTC.
+    columns:
+      - name: slot_start_utc
+        description: Start of the half-hour slot in UTC. The grain of this model.
+        data_tests:
+          - unique
+          - not_null
+      - name: temperature_c
+        description: Temperature in Celsius.
+        data_tests:
+          - not_null
+      - name: source_api
+        description: API source for the weather data.
+        data_tests:
+          - accepted_values:
+             arguments:
+              values: ['archive', 'forecast']  

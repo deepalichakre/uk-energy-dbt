@@ -1,0 +1,31 @@
+models:
+  - name: stg_octopus__prices
+    description: One row per half-hour Agile price, London (region C), in UTC.
+    columns:
+      - name: valid_from_utc
+        description: Start of the half-hour slot in UTC. The grain of this model.
+        data_tests:
+          - unique
+          - not_null
+      - name: price_inc_vat_p_kwh
+        description: Price including VAT, pence per kWh.
+        data_tests:
+          - not_null
+  - name: stg_openmeteo__weather_hourly
+    description: One row per hour of London weather from Open-Meteo, in UTC.
+    columns:
+      - name: hour_start_utc
+        description: Start of the hour slot in UTC. The grain of this model.
+        data_tests:
+          - unique
+          - not_null
+      - name: temperature_c
+        description: Temperature in Celsius.
+        data_tests:
+          - not_null
+      - name: source_api
+        description: API source for the weather data.
+        data_tests:
+          - accepted_values:
+             arguments:
+              values: ['archive', 'forecast']
