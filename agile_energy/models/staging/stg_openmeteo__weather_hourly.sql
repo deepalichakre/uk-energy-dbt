@@ -16,7 +16,7 @@ unnested as (
         cast(response.latitude as double) as grid_latitude,
         cast(response.longitude as double) as grid_longitude,
         cast(day as date) as file_day,
-        timezone('UTC', loaded_at_utc) as loaded_at_utc
+        {{to_utc('loaded_at_utc')}} as loaded_at_utc
     from source
 )
 select *

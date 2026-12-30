@@ -1,0 +1,7 @@
+macros:
+  - name: to_utc
+    description: Converts a timestamp with time zone to a plain UTC timestamp. Use only on source timestamps that carry an offset (Z or +00:00); never on naive ones.
+    arguments:
+      - name: column_name
+        type: string
+        description: The name of the column containing the timestamp with time zone
