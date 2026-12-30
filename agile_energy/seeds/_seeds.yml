@@ -1,0 +1,17 @@
+seeds:
+  - name: uk_bank_holidays
+    description: Bank holidays in England and Wales (not the whole UK; Scotland differs), from GOV.UK's bank holidays API (gov.uk/bank-holidays.json), Oct 2024 to Dec 2027, including substitute days.
+    config:
+      column_types:
+        holiday_date: date
+        holiday_name: varchar
+    columns:
+      - name: holiday_date
+        description: Date of the holiday. The grain of this model.
+        data_tests:
+          - unique
+          - not_null
+      - name: holiday_name
+        description: Holiday name as published by GOV.UK; substitute days are marked (substitute day).
+        data_tests:
+          - not_null

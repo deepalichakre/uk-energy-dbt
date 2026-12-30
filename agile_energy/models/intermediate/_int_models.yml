@@ -7,13 +7,41 @@ models:
         data_tests:
           - unique
           - not_null
+      - name: hour_start_utc
+        description: Start of the hourly weather reading this half-hour was copied from, UTC.
+        data_tests:
+          - not_null
       - name: temperature_c
-        description: Temperature in Celsius.
+        description: Air temperature 2 m above ground, °C, hourly reading.
         data_tests:
           - not_null
       - name: source_api
-        description: API source for the weather data.
+        description: archive (measured history) or forecast (today and tomorrow). Forecast values change when the day moves to archive.
         data_tests:
           - accepted_values:
              arguments:
               values: ['archive', 'forecast']  
+      - name: wind_speed_kmh
+        description: Wind speed 10 m above ground, km/h. London only, a proxy for national wind generation.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0.00
+                max_value: 200.00  
+      - name: cloud_cover_pct
+        description: Share of the sky covered by cloud, %.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0.00
+                max_value: 100.00
+      - name: shortwave_radiation_w_m2
+        description: Sunlight reaching the ground, W/m². A proxy for solar output.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0.00
+                max_value: 1500.00
+      
+
+               
