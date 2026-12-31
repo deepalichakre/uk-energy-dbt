@@ -1,0 +1,43 @@
+models:
+  - name: dim_date
+    description: One row per UK calendar day, 1 Oct 2024 to 31 Dec 2027 (1,187 days), with weekend and England and Wales bank holiday flags. Facts join on the UK local date of each event, not the UTC date.
+    columns:
+      - name: date_day
+        description: Calendar date on the UK clock. The grain of this model. Generated with dbt_utils.date_spine, so every day exists even if no prices were loaded.
+        data_tests:
+          - unique
+          - not_null
+      - name: year
+        description: Calendar year, e.g. 2026.
+      - name: month
+        description: Calendar month number, 1 (January) to 12 (December).
+      - name: month_name
+        description: Full month name in English, e.g. January.
+      - name: day_of_week
+        description: ISO day of the week, 1 (Monday) to 7 (Sunday). Sort day_name by this.
+      - name: day_name
+        description: Full day name in English, e.g. Monday.
+      - name: is_weekend
+        description: True on Saturday and Sunday. Demand, and often prices, are lower at weekends.
+      - name: is_bank_holiday
+        description: True on England and Wales bank holidays, including substitute days, from the uk_bank_holidays seed (GOV.UK). Demand on these days behaves more like a Sunday.
+      - name: holiday_name
+        description: Holiday name from GOV.UK, e.g. Boxing Day (substitute day). Null on ordinary days.
+  - name: dim_time_slot
+    description: One row per half-hour of the UK clock (48 slots), with the Octopus Agile peak flagged. Keyed on local time because the peak follows the UK clock, not UTC. On clock-change days a local day has 46 or 50 half-hours, but these 48 slots still cover every clock time.
+    columns:
+      - name: slot_index
+        description: Position of the slot in the day, 0 (00:00) to 47 (23:30). The grain of this model.
+        data_tests:
+          - unique
+          - not_null
+          -  dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 47
+      - name: slot_start_local
+        description: Start of the half-hour on the UK clock (GMT in winter, BST in summer), e.g. 16:30.
+      - name: hour_local
+        description: Hour on the UK clock, 0 to 23.
+      - name: is_peak
+        description: True from 16:00 up to 19:00 UK time (6 slots), when Octopus adds its peak premium of about 12p/kWh. In summer this is 15:00 to 18:00 UTC.
