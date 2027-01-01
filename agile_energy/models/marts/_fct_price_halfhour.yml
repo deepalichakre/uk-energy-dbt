@@ -1,0 +1,73 @@
+models:
+  - name: fct_price_halfhour
+    description: One row per half-hour of Octopus Agile price, London (region C), in UTC, with localised UK time and weather measures. Joins to dim_date and dim_time_slot.
+    columns:
+      - name: valid_from_utc
+        description: Start of the half-hour slot in UTC. The grain of this model.
+        data_tests:
+          - unique
+          - not_null
+      - name: valid_to_utc
+        description: End of the half-hour slot in UTC.
+      - name: valid_from_local
+        description: Start of the half-hour slot in local time (London, UK). 
+        data_tests:
+          - not_null
+      - name: price_inc_vat_p_kwh
+        description: Price including VAT, pence per kWh, as published by Octopus. Can be negative when wholesale prices fall below zero; capped at 100p.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -20.00
+                max_value: 100.00
+      - name: price_exc_vat_p_kwh
+        description: Price excluding VAT, pence per kWh, as published by Octopus.
+      - name: temperature_c
+        description: Air temperature 2 m above ground, °C, hourly reading. Warning if null, because the weather API sometimes fails to return a value for an hour.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: wind_speed_kmh
+        description: Wind speed 10 m above ground, km/h. London only, a proxy
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0.00
+                max_value: 200.00
+      - name: cloud_cover_pct
+        description: Share of the sky covered by cloud, %.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0.00
+                max_value: 100.00
+      - name: shortwave_radiation_w_m2
+        description: Sunlight reaching the ground, W/m². A proxy for solar output.  
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0.00
+                max_value: 1500.00
+      - name: weather_source_api
+        description: archive (measured history) or forecast (today and tomorrow). Forecast values change when the day moves to archive.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['archive', 'forecast']
+      - name: date_local
+        description: Calendar date on the UK clock. Joins to dim_date.date_day.
+        data_tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
+      - name: slot_index
+        description: Position of the slot in the day, 0 (00:00) to 47 (23:30). Joins to dim_time_slot.slot_index.
+        data_tests:
+          - relationships:
+              to: ref('dim_time_slot')
+              field: slot_index
+
+
+  
